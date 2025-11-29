@@ -9,8 +9,48 @@ namespace DeclaredAgeRange.Runtime
     /// </summary>
     public class DeclaredAgeRangeHandler : MonoBehaviour
     {
-        private Action<DeclaredAgeRangeResponse> _onMessageReceived;
+        #region  Singleton
+        private static DeclaredAgeRangeHandler _instance;
+        private static readonly object _lock = new object();
+        private static bool _appIsQuitting = false;
 
+        public static DeclaredAgeRangeHandler Instance
+        {
+            get
+            {
+                if (_appIsQuitting)
+                {
+                    Debug.LogWarning("[Singleton] Instance 'DeclaredAgeRangeHandler' already destroyed on application quit. Won't create again - returning null.");
+                    return null;
+                }
+
+                lock (_lock)
+                {
+                    if (_instance == null)
+                    {
+                        _instance = FindObjectOfType<DeclaredAgeRangeHandler>();
+
+                        if (_instance == null)
+                        {
+                            var singletonObject = new GameObject();
+                            _instance = singletonObject.AddComponent<DeclaredAgeRangeHandler>();
+                            singletonObject.name = nameof(DeclaredAgeRangeHandler);
+                            DontDestroyOnLoad(singletonObject);
+                        }
+                    }
+                    return _instance;
+                }
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            _appIsQuitting = true;
+        }
+        #endregion
+        
+        private Action<DeclaredAgeRangeResponse> _onMessageReceived;
+        
         /// <summary>
         /// Requests the user's age range, and the response is sent asynchronously.
         /// </summary>
@@ -19,7 +59,7 @@ namespace DeclaredAgeRange.Runtime
         {
             _onMessageReceived = onReceive;
 #if UNITY_IOS && !UNITY_EDITOR
-            NativeBridge.DeclaredAgeRangeBridge.RequestAgeRange(name, nameof(OnResponse));
+            NativeBridge.DeclaredAgeRangeBridge.RequestAgeRange(nameof(DeclaredAgeRangeHandler), nameof(OnResponse));
 #else
             _onMessageReceived?.Invoke(new DeclaredAgeRangeResponse());
 #endif
