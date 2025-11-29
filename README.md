@@ -12,6 +12,11 @@ While I'm not a professional iOS/Swift developer, I hope this implementation ser
 
 [Next steps for apps distributed in Texas](https://developer.apple.com/news/?id=2ezb6jhj)
 
+[Developer Forums](https://developer.apple.com/forums/tags/declared-age-range)
+
+## ⚠️ Limitations
+The Declared Age Range API is an actively updating feature, and there is a possibility that it may not function correctly until the Texas SB2420 law takes effect on January 1, 2026. Please refer to the [official Apple documentation]((https://developer.apple.com/documentation/declaredagerange/)) or [developer forums](https://developer.apple.com/forums/tags/declared-age-range) for related information.
+
 ## Prerequisites (Build and Test)
 - XCode 26.2 beta or later
 - iOS 26.2 beta or later
