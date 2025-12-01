@@ -35,7 +35,7 @@ namespace DeclaredAgeRange.Runtime
     /// This structure was created for convenience and can be modified as needed (Swift code must also be modified).
     /// </summary>
     [System.Serializable]
-    public class DeclaredAgeRangeResponse
+    public class AgeRangeResponse
     {
         public int status;
         public int lowerBound;
@@ -45,7 +45,7 @@ namespace DeclaredAgeRange.Runtime
 
         public override string ToString()
         {
-            var sb = new System.Text.StringBuilder("[DeclaredAgeRangeResponse]");
+            var sb = new System.Text.StringBuilder("[AgeRangeResponse]");
             sb.AppendLine($"status: {status}");
             sb.AppendLine($"lowerBound: {lowerBound}");
             sb.AppendLine($"upperBound: {upperBound}");

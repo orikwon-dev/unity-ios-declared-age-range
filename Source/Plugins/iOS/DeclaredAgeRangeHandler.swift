@@ -18,10 +18,14 @@ public func UnitySendMessage(_ objName: UnsafePointer<CChar>?, _ methodName: Uns
 @objc(DeclaredAgeRangeHandler)
 public class DeclaredAgeRangeHandler : NSObject{
     
+    // https://developer.apple.com/documentation/declaredagerange/agerangeservice/requestagerange(agegates:_:_:in:)-2go8c
     @objc public func requestAgeRange(
         in viewController: UIViewController,
         receiverGameObject: String,  // Add argument for UnitySendMessage
-        receiverMethod: String
+        receiverMethod: String,
+        ageGates threshold1: Int,
+        _ threshold2: Int? = nil,
+        _ threshold3: Int? = nil,
     )
     {
         guard #available(iOS 26.2, *) else{
@@ -46,44 +50,35 @@ public class DeclaredAgeRangeHandler : NSObject{
                 return;
             }
             
-            // Let's define the values to be used in Unity.
             var ageRangeDeclaration: String = "none" // Age verification method information
             var lowerBound: Int = 0    // Minimum range of user's age range
             var upperBound: Int = 1000 // Maximum range of user's age range
             let resultState: ResultState
             
-            if(isEligible){
-                do{
-                    let response = try await AgeRangeService.shared.requestAgeRange(ageGates: 18, in: viewController);
-                    switch response{
-                    case let.sharing(range):
-                        resultState = .ok
-                        lowerBound = range.lowerBound ?? 0
-                        upperBound = range.upperBound ?? 1000
-                        ageRangeDeclaration = range.ageRangeDeclaration.map{
-                            String(describing: $0)
-                        } ?? "none"
-                    case .declinedSharing:
-                        resultState = .denied
-                    @unknown default:
-                        resultState = .unknown
-                    }
-                }catch AgeRangeService.Error.invalidRequest {
-                    resultState = .networkError
-                    print("AgeRange Service NetworkError or Invalid Request")
-                } catch AgeRangeService.Error.notAvailable {
-                    resultState = .notAvailable
-                    print("AgeRange Service Not Available")
-                } catch {
+            do{
+                let response = try await AgeRangeService.shared.requestAgeRange(ageGates: ageGates, in: viewController);
+                switch response{
+                case let.sharing(range):
+                    resultState = .ok
+                    lowerBound = range.lowerBound ?? 0
+                    upperBound = range.upperBound ?? 1000
+                    ageRangeDeclaration = range.ageRangeDeclaration.map{
+                        String(describing: $0)
+                    } ?? "none"
+                case .declinedSharing:
+                    resultState = .denied
+                @unknown default:
                     resultState = .unknown
-                    print("Unhandled error: \(error)")
                 }
-            }
-            else{
-                lowerBound = 18
-                upperBound = 1000
-                ageRangeDeclaration = "selfDeclared"
-                resultState = .ok
+            }catch AgeRangeService.Error.invalidRequest {
+                resultState = .networkError
+                print("AgeRange Service NetworkError or Invalid Request")
+            } catch AgeRangeService.Error.notAvailable {
+                resultState = .notAvailable
+                print("AgeRange Service Not Available")
+            } catch {
+                resultState = .unknown
+                print("Unhandled error: \(error)")
             }
             
 
