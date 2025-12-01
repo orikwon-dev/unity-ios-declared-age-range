@@ -23,9 +23,9 @@ public class DeclaredAgeRangeHandler : NSObject{
         in viewController: UIViewController,
         receiverGameObject: String,  // Add argument for UnitySendMessage
         receiverMethod: String,
-        ageGates threshold1: Int,
-        _ threshold2: Int? = nil,
-        _ threshold3: Int? = nil,
+        threshold1: Int,
+        threshold2: Int,
+        threshold3: Int
     )
     {
         guard #available(iOS 26.2, *) else{
@@ -56,7 +56,12 @@ public class DeclaredAgeRangeHandler : NSObject{
             let resultState: ResultState
             
             do{
-                let response = try await AgeRangeService.shared.requestAgeRange(ageGates: ageGates, in: viewController);
+                
+                let ageGate_1:Int = threshold1
+                let ageGate_2:Int? = threshold2 > 0 ? threshold2 : nil
+                let ageGate_3:Int? = threshold3 > 0 ? threshold3 : nil
+                
+                let response = try await AgeRangeService.shared.requestAgeRange(ageGates: ageGate_1,ageGate_2,ageGate_3, in: viewController);
                 switch response{
                 case let.sharing(range):
                     resultState = .ok
